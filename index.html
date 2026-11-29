@@ -1,342 +1,982 @@
  <!DOCTYPE html>
 <html lang="sq">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Qendra Ime</title>
   <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --blue: #0284c7;
+      --danger: #e11d48;
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 76px;
     }
-    .nav {
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
+      gap: 6px;
+      overflow-x: auto;
+      background: #0f172a;
+      padding: 10px 12px;
     }
-    .nav button {
-      padding: 10px 16px;
+    .top-nav button {
       border: none;
       border-radius: 10px;
+      padding: 9px 14px;
       background: #1e293b;
-      color: #cbd5e1;
-      font-weight: bold;
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .nav button.active {
-      background: #38bdf8;
-      color: #0f172a;
+    .top-nav button.active {
+      background: #14b8a6;
+      color: #042f2e;
     }
-    .panel {
-      display: none;
-      background: #1e293b;
-      padding: 18px;
-      border-radius: 14px;
+    .module { display: none; }
+    .module.active { display: block; }
+
+    /* Hero header */
+    .hero {
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      color: #fff;
+      padding: 18px 16px;
     }
-    .panel.active {
-      display: block;
+    .hero h1 { margin: 0 0 4px; font-size: 20px; }
+    .hero p { margin: 0; font-size: 13px; opacity: 0.92; }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px;
     }
-    .form-row {
+    .sub-tabs {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       margin-bottom: 14px;
     }
-    input, select {
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #f8fafc;
-      min-width: 140px;
-    }
-    .btn-add {
-      padding: 9px 14px;
-      border: none;
-      border-radius: 8px;
-      background: #22c55e;
-      color: #0f172a;
-      font-weight: bold;
+    .sub-tabs button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 600;
+      font-size: 13px;
       cursor: pointer;
     }
-    .btn-del {
-      padding: 6px 10px;
-      border: none;
-      border-radius: 6px;
-      background: #ef4444;
-      color: #ffffff;
-      cursor: pointer;
-      font-size: 12px;
+    .sub-tabs button.active {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
     }
-    .btn-toggle {
-      padding: 6px 10px;
-      border: none;
-      border-radius: 6px;
-      background: #38bdf8;
-      color: #0f172a;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 12px;
-      margin-right: 6px;
-    }
-    ul {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-    }
-    li {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      flex-wrap: wrap;
-      background: #0f172a;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 640px) {
+      .stats-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .stats-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+    }
+    .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 24px; font-weight: 800; color: var(--teal); margin-top: 4px; }
+    .stat-val.red { color: var(--danger); }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    input, select {
+      width: 100%;
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
       margin-bottom: 8px;
     }
-    .done {
-      text-decoration: line-through;
-      opacity: 0.65;
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
     }
-    .summary {
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-light { background: #e2e8f0; color: var(--text); }
+
+    .badge {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #115e59;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    /* Days grid (Agjenda) */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .day-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .day-btn.active {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+    .day-btn strong { display: block; font-size: 14px; }
+    .day-btn span { font-size: 12px; opacity: 0.85; }
+
+    /* Progress bar (Kursimet & Udhetimet) */
+    .progress-wrap {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--teal);
+      transition: width 0.2s ease;
+    }
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
       margin-bottom: 12px;
-      padding: 10px 12px;
-      background: #0f172a;
-      border-radius: 8px;
-      font-weight: bold;
+      padding-bottom: 4px;
     }
+    .chip {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+      z-index: 25;
+    }
+    .bottom-nav button {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 2px;
+      cursor: pointer;
+    }
+    .bottom-nav button.active { color: #38bdf8; }
+    .done-text { text-decoration: line-through; opacity: 0.6; }
   </style>
 </head>
 <body>
 
-  <div class="nav">
-    <button type="button" class="active" onclick="hapTab('farmacia', this)">Farmacia</button>
-    <button type="button" onclick="hapTab('agjenda', this)">Agjenda</button>
-    <button type="button" onclick="hapTab('kursimet', this)">Kursimet</button>
-    <button type="button" onclick="hapTab('udhetimet', this)">Udhetimet</button>
-  </div>
+  <nav class="top-nav">
+    <button id="nav-farmacia" class="active" onclick="switchModule('farmacia')">Farmacia</button>
+    <button id="nav-agjenda" onclick="switchModule('agjenda')">Agjenda</button>
+    <button id="nav-kursimet" onclick="switchModule('kursimet')">Kursimet</button>
+    <button id="nav-udhetimet" onclick="switchModule('udhetimet')">Udhetimet</button>
+  </nav>
 
   <!-- 1. FARMACIA -->
-  <div id="farmacia" class="panel active">
-    <h2>Farmacia</h2>
-    <div class="form-row">
-      <input id="f-emer" type="text" placeholder="Emri i barit">
-      <input id="f-substanca" type="text" placeholder="Substanca aktive">
-      <input id="f-doza" type="text" placeholder="Doza (p.sh. 500mg)">
-      <input id="f-sasia" type="number" min="0" placeholder="Sasia">
-      <button type="button" class="btn-add" onclick="shtoBar()">Shto</button>
+  <section id="mod-farmacia" class="module active">
+    <div class="hero">
+      <h1>Farmacia Hub Pro</h1>
+      <p>Këshillimi, Regjistri i Barnave & Shurupeve</p>
     </div>
-    <ul id="lista-farmacia"></ul>
-  </div>
+    <div class="container">
+      <div class="sub-tabs" id="farm-subtabs">
+        <button class="active" onclick="setFarmTab('regjistri', this)">Regjistri</button>
+        <button onclick="setFarmTab('tabela', this)">Tabela</button>
+        <button onclick="setFarmTab('keshillimi', this)">Këshillimi</button>
+        <button onclick="setFarmTab('menaxho', this)">Menaxho</button>
+        <button onclick="setFarmTab('kuiz', this)">Kuiz</button>
+      </div>
+
+      <div class="stats-grid four">
+        <div class="stat-card"><div class="stat-label">Barna në filter</div><div class="stat-val" id="f-stat-filter">0</div></div>
+        <div class="stat-card"><div class="stat-label">Gjithsej në bazë</div><div class="stat-val" id="f-stat-total">0</div></div>
+        <div class="stat-card"><div class="stat-label">Sisteme organike</div><div class="stat-val" id="f-stat-sys">0</div></div>
+        <div class="stat-card"><div class="stat-label">Pikët në kuiz</div><div class="stat-val" id="f-stat-quiz">0</div></div>
+      </div>
+
+      <div id="farm-view-regjistri">
+        <div class="card">
+          <input id="f-search" type="text" placeholder="Kërko me emër ose brand (Enap H, Dalerron...)" oninput="renderFarmacia()" />
+          <label class="stat-label">SISTEMI ORGANIK</label>
+          <select id="f-sys" onchange="renderFarmacia()"><option value="ALL">Të gjitha sistemet</option></select>
+          <label class="stat-label">KATEGORIA</label>
+          <select id="f-cat" onchange="renderFarmacia()"><option value="ALL">Të gjitha kategoritë</option></select>
+        </div>
+        <div id="f-list"></div>
+      </div>
+
+      <div id="farm-view-tabela" style="display:none;" class="card">
+        <h3>Tabela e Barnave</h3>
+        <div id="f-table-wrap"></div>
+      </div>
+
+      <div id="farm-view-keshillimi" style="display:none;" class="card">
+        <h3>Këshillimi Farmaceutik</h3>
+        <p style="color:var(--muted);font-size:14px;">Kontrollo dozimin, orarin e marrjes dhe këshillat kryesore për secilin preparat në listë.</p>
+        <div id="f-advice-list"></div>
+      </div>
+
+      <div id="farm-view-menaxho" style="display:none;" class="card">
+        <h3>Shto Bar të Ri</h3>
+        <input id="f-new-generic" type="text" placeholder="Substanca / Emri generic (p.sh. Ibuprofen)" />
+        <input id="f-new-brand" type="text" placeholder="Brand & doza (p.sh. Brufen 400mg)" />
+        <input id="f-new-sys" type="text" placeholder="Sistemi organik (p.sh. SISTEMI KARDIOVASKULAR)" />
+        <input id="f-new-cat" type="text" placeholder="Kategoria (p.sh. Analgjezik / Antihipertensiv)" />
+        <input id="f-new-dose" type="text" placeholder="Dozimi (p.sh. 1 tabletë pas buke)" />
+        <input id="f-new-note" type="text" placeholder="Përshkrimi / Këshilla" />
+        <button class="btn btn-primary" onclick="addDrug()">Shto në Regjistër</button>
+      </div>
+
+      <div id="farm-view-kuiz" style="display:none;" class="card">
+        <h3>Kuiz Shpejtë Farmakologjie</h3>
+        <p id="f-quiz-q"></p>
+        <div id="f-quiz-opts"></div>
+        <p id="f-quiz-feedback" style="font-weight:700;margin-top:8px;"></p>
+      </div>
+    </div>
+  </section>
 
   <!-- 2. AGJENDA -->
-  <div id="agjenda" class="panel">
-    <h2>Agjenda</h2>
-    <div class="form-row">
-      <input id="a-detyra" type="text" placeholder="Detyra / aktiviteti">
-      <input id="a-data" type="date">
-      <button type="button" class="btn-add" onclick="shtoAgjende()">Shto</button>
+  <section id="mod-agjenda" class="module">
+    <div class="hero">
+      <h1>Kalendari & Agjenda Ditore</h1>
+      <p>Namaz • Kurani • Libër • Ushtrime • Agjenda Personale</p>
     </div>
-    <ul id="lista-agjenda"></ul>
-  </div>
+    <div class="container">
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:8px;">Zgjidh ditën:</div>
+        <div class="days-grid" id="agj-days"></div>
+        <span class="badge" id="agj-selected-badge"></span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">AKTIVITETE TOTALE</div><div class="stat-val" id="agj-total">0</div></div>
+        <div class="stat-card"><div class="stat-label">TË PËRFUNDUARA</div><div class="stat-val" id="agj-done">0</div></div>
+      </div>
+
+      <div class="card">
+        <h3 id="agj-day-title" style="margin-top:0;">Agjenda Ditore</h3>
+        <input id="agj-task" type="text" placeholder="Shto aktivitet (p.sh. Ushtrime në shtëpi, Lexim)" />
+        <div class="row-flex">
+          <input id="agj-time" type="time" style="flex:1;" />
+          <input id="agj-cat" type="text" placeholder="Kategoria (p.sh. Ushtrime, Studim)" style="flex:1;" />
+        </div>
+        <button class="btn btn-primary" onclick="addAgendaItem()">Shto Aktivitet</button>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px;">
+          <span>STATUSI / AKTIVITETI</span>
+          <span>ORA / KATEGORIA</span>
+        </div>
+        <div id="agj-list"></div>
+      </div>
+    </div>
+  </section>
 
   <!-- 3. KURSIMET -->
-  <div id="kursimet" class="panel">
-    <h2>Kursimet</h2>
-    <div class="summary" id="total-kursime">Totali i kursimeve: 0 EUR</div>
-    <div class="form-row">
-      <input id="k-pershkrimi" type="text" placeholder="Qellimi / pershkrimi">
-      <input id="k-shuma" type="number" step="0.01" placeholder="Shuma (EUR)">
-      <button type="button" class="btn-add" onclick="shtoKursim()">Shto</button>
+  <section id="mod-kursimet" class="module">
+    <div class="hero">
+      <h1>Gjurmuesi i Synimeve & Kursimeve</h1>
+      <p>Planifiko, shto synime të reja dhe kontrollo kursimet e tua</p>
     </div>
-    <ul id="lista-kursime"></ul>
-  </div>
+    <div class="container">
+      <div class="stats-grid three">
+        <div class="stat-card"><div class="stat-label">TOTAL SYNUAR</div><div class="stat-val" id="k-sum-target">0 €</div></div>
+        <div class="stat-card"><div class="stat-label">TOTAL I KURSYER</div><div class="stat-val" id="k-sum-saved">0 €</div></div>
+        <div class="stat-card"><div class="stat-label">EDHE ME DUHEN</div><div class="stat-val red" id="k-sum-need">0 €</div></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Shto Synim të Ri</h3>
+        <input id="k-title" type="text" placeholder="Emri i synimit (p.sh. iPhone 18 Pro Max, Vizitë në Turqi)" />
+        <input id="k-target" type="number" step="0.01" placeholder="Shuma e synuar (€)" />
+        <input id="k-initial" type="number" step="0.01" placeholder="Kursyer fillimisht (€, opsionale)" />
+        <button class="btn btn-primary" onclick="addGoal()">Shto Synim</button>
+      </div>
+
+      <div id="k-list"></div>
+    </div>
+  </section>
 
   <!-- 4. UDHETIMET -->
-  <div id="udhetimet" class="panel">
-    <h2>Udhetimet</h2>
-    <div class="form-row">
-      <input id="u-vendi" type="text" placeholder="Destinacioni / shtegu">
-      <input id="u-data" type="date">
-      <select id="u-lloji">
-        <option value="Udhetim">Udhetim</option>
-        <option value="Hiking">Hiking</option>
-      </select>
-      <button type="button" class="btn-add" onclick="shtoUdhetim()">Shto</button>
+  <section id="mod-udhetimet" class="module">
+    <div class="hero" style="background:linear-gradient(135deg,#0f172a,#1d4ed8);">
+      <h1>Atlasi Global • 195 Shtete</h1>
+      <p id="u-top-stats">Të vizituara: 0 • Shtete me vizita: 0 / 195</p>
     </div>
-    <ul id="lista-udhetime"></ul>
-  </div>
+    <div class="container">
+      <div class="chip-row" id="u-continents"></div>
+
+      <div class="card" style="background:#1e293b;color:#f8fafc;border-color:#334155;">
+        <label class="stat-label" style="color:#94a3b8;">ZGJEDH SHTETIN</label>
+        <select id="u-country" style="background:#0f172a;color:#fff;border-color:#334155;" onchange="renderTravel()"></select>
+        <input id="u-search" type="text" placeholder="Kërko qytet ose vend (p.sh. Pylli, Xhamia, Matka)..." style="background:#0f172a;color:#fff;border-color:#334155;" oninput="renderTravel()" />
+      </div>
+
+      <div class="card" style="background:#1e293b;color:#f8fafc;border-color:#334155;" id="u-country-card"></div>
+
+      <div class="card" style="background:#1e293b;color:#f8fafc;border-color:#334155;">
+        <h3 style="margin-top:0;">Shto Vend / Destinacion</h3>
+        <input id="u-new-place" type="text" placeholder="Emri i vendit ose atraksionit" style="background:#0f172a;color:#fff;border-color:#334155;" />
+        <button class="btn btn-blue" onclick="addPlace()">Shto Vend</button>
+      </div>
+
+      <div id="u-places-list"></div>
+    </div>
+
+    <div class="bottom-nav">
+      <button id="utab-eksploro" class="active" onclick="setTravelTab('eksploro')">Eksploro</button>
+      <button id="utab-kosova" onclick="setTravelTab('kosova')">Nga Kosova</button>
+      <button id="utab-vizitat" onclick="setTravelTab('vizitat')">Vizitat</button>
+      <button id="utab-preferuar" onclick="setTravelTab('preferuar')">Preferuar</button>
+      <button id="utab-buxheti" onclick="setTravelTab('buxheti')">Buxheti</button>
+    </div>
+  </section>
 
   <script>
-    var dataStore = {
-      farmacia: [],
-      agjenda: [],
-      kursimet: [],
-      udhetimet: []
+    var STORAGE_KEY = "qendraImeFullState_v1";
+
+    var defaultState = {
+      farmacia: {
+        drugs: [
+          {
+            generic: "Enalapril + Hydrochlorothiazide",
+            brand: "Enap H (10/25mg)",
+            system: "SISTEMI KARDIOVASKULAR",
+            category: "Antihipertensiv",
+            dose: "1 tabletë në ditë (në mëngjes)",
+            note: "Për tension të lartë. Merret në mëngjes me ujë. Kujdes te marramendja."
+          },
+          {
+            generic: "Paracetamol",
+            brand: "Daleron (500mg)",
+            system: "SISTEMI NERVOR & ANALGJESIKË",
+            category: "Analgetik / Antipiretik",
+            dose: "1 tabletë çdo 6–8 orë sipas nevojës",
+            note: "Për dhimbje dhe temperaturë. Të mos kalohet doza ditore."
+          }
+        ],
+        quizScore: 0
+      },
+      agjenda: {
+        selectedDay: "E Diel",
+        days: [
+          { name: "E Hënë", date: "23.11" },
+          { name: "E Martë", date: "24.11" },
+          { name: "E Mërkurë", date: "25.11" },
+          { name: "E Enjte", date: "26.11" },
+          { name: "E Premte", date: "27.11" },
+          { name: "E Shtunë", date: "28.11" },
+          { name: "E Diel", date: "29.11" }
+        ],
+        tasksByDay: {
+          "E Diel": [
+            { title: "Pastrim & rregullim dhome", time: "10:00", cat: "Shtëpi", done: false },
+            { title: "Ushtrime kondicioni / hiking prep", time: "17:30", cat: "Ushtrime", done: false }
+          ]
+        }
+      },
+      kursimet: {
+        goals: [
+          { title: "iPhone 18 Pro Max", target: 1699, saved: 0 },
+          { title: "Vizitë në Turqi", target: 500, saved: 0 }
+        ]
+      },
+      udhetimet: {
+        continent: "Të gjitha",
+        tab: "eksploro",
+        selectedCountry: "Kosova",
+        countries: [
+          {
+            name: "Kosova",
+            continent: "Evropë",
+            capital: "Prishtina",
+            currency: "EUR (€)",
+            kosovoNote: "Udhëtim lokal brenda Kosovës: me veturë ose linja të rregullta ndërurbane nga Prishtina, Prizreni, Peja, Gjakova, Ferizaj, Mitrovica dhe Gjilani.",
+            places: [
+              { name: "Pylli i Arinjve (Bear Sanctuary Mramor)", visited: false, fav: false },
+              { name: "Sheshi Nëna Terezë & Sheshi Skënderbeu", visited: false, fav: false },
+              { name: "Xhamia e Madhe (Xhamia e Sulltan Mehmet Fatihut)", visited: false, fav: false },
+              { name: "Biblioteka Kombëtare e Kosovës", visited: false, fav: false }
+            ]
+          },
+          {
+            name: "Turqia",
+            continent: "Evropë",
+            capital: "Ankara / Stamboll",
+            currency: "TRY (₺)",
+            kosovoNote: "Fluturime direkte nga Prishtina drejt Stambollit dhe Antalias.",
+            places: [
+              { name: "Sulltanahmet & Hagia Sophia", visited: false, fav: false },
+              { name: "Kulla e Galatës & Bosfori", visited: false, fav: false }
+            ]
+          },
+          {
+            name: "Shqipëria",
+            continent: "Evropë",
+            capital: "Tirana",
+            currency: "ALL (L)",
+            kosovoNote: "Akses i shpejtë me autobus ose veturë përmes Rrugës së Kombit.",
+            places: [
+              { name: "Valbona & Alpet Shqiptare", visited: false, fav: false },
+              { name: "Bregdeti i Jugut (Ksamil / Dhërmi)", visited: false, fav: false }
+            ]
+          },
+          {
+            name: "Japonia",
+            continent: "Azi",
+            capital: "Tokio",
+            currency: "JPY (¥)",
+            kosovoNote: "Fluturime ndërkombëtare me një ndalesë në Evropë ose Lindjen e Mesme.",
+            places: [
+              { name: "Shibuya & Asakusa (Tokio)", visited: false, fav: false },
+              { name: "Fushimi Inari (Kioto)", visited: false, fav: false }
+            ]
+          }
+        ]
+      }
     };
 
+    var state = JSON.parse(JSON.stringify(defaultState));
     try {
-      var saved = JSON.parse(localStorage.getItem("qendraImeData"));
-      if (saved) {
-        dataStore.farmacia = saved.farmacia || [];
-        dataStore.agjenda = saved.agjenda || [];
-        dataStore.kursimet = saved.kursimet || [];
-        dataStore.udhetimet = saved.udhetimet || [];
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed.farmacia) state.farmacia = parsed.farmacia;
+        if (parsed.agjenda) state.agjenda = parsed.agjenda;
+        if (parsed.kursimet) state.kursimet = parsed.kursimet;
+        if (parsed.udhetimet) state.udhetimet = parsed.udhetimet;
       }
     } catch (e) {}
 
-    function ruaj() {
+    function saveState() {
       try {
-        localStorage.setItem("qendraImeData", JSON.stringify(dataStore));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
     }
 
-    function hapTab(tabId, btn) {
-      var panels = document.querySelectorAll(".panel");
-      for (var i = 0; i < panels.length; i++) {
-        panels[i].classList.remove("active");
+    function switchModule(mod) {
+      var mods = ["farmacia", "agjenda", "kursimet", "udhetimet"];
+      for (var i = 0; i < mods.length; i++) {
+        var m = mods[i];
+        document.getElementById("mod-" + m).classList.toggle("active", m === mod);
+        document.getElementById("nav-" + m).classList.toggle("active", m === mod);
       }
-      var btns = document.querySelectorAll(".nav button");
-      for (var j = 0; j < btns.length; j++) {
-        btns[j].classList.remove("active");
-      }
-      var el = document.getElementById(tabId);
-      if (el) el.classList.add("active");
-      if (btn) btn.classList.add("active");
     }
 
-    function shtoBar() {
-      var emer = document.getElementById("f-emer").value.trim();
-      var substanca = document.getElementById("f-substanca").value.trim();
-      var doza = document.getElementById("f-doza").value.trim();
-      var sasia = document.getElementById("f-sasia").value.trim();
-      if (!emer) return;
-      dataStore.farmacia.push({ emer: emer, substanca: substanca, doza: doza, sasia: sasia || "0" });
-      document.getElementById("f-emer").value = "";
-      document.getElementById("f-substanca").value = "";
-      document.getElementById("f-doza").value = "";
-      document.getElementById("f-sasia").value = "";
-      ruaj();
+    /* ---------------- FARMACIA ---------------- */
+    function setFarmTab(tab, btn) {
+      var views = ["regjistri", "tabela", "keshillimi", "menaxho", "kuiz"];
+      for (var i = 0; i < views.length; i++) {
+        document.getElementById("farm-view-" + views[i]).style.display = views[i] === tab ? "block" : "none";
+      }
+      var btns = document.querySelectorAll("#farm-subtabs button");
+      for (var j = 0; j < btns.length; j++) btns[j].classList.remove("active");
+      if (btn) btn.classList.add("active");
       renderFarmacia();
     }
 
-    function fshiItem(listaKey, index) {
-      dataStore[listaKey].splice(index, 1);
-      ruaj();
-      renderTeGjitha();
+    function getFilteredDrugs() {
+      var q = (document.getElementById("f-search").value || "").toLowerCase().trim();
+      var sys = document.getElementById("f-sys").value;
+      var cat = document.getElementById("f-cat").value;
+      var out = [];
+      for (var i = 0; i < state.farmacia.drugs.length; i++) {
+        var d = state.farmacia.drugs[i];
+        var matchSys = sys === "ALL" || d.system === sys;
+        var matchCat = cat === "ALL" || d.category === cat;
+        var matchQ = !q ||
+          (d.generic || "").toLowerCase().indexOf(q) !== -1 ||
+          (d.brand || "").toLowerCase().indexOf(q) !== -1 ||
+          (d.category || "").toLowerCase().indexOf(q) !== -1;
+        if (matchSys && matchCat && matchQ) out.push({ drug: d, idx: i });
+      }
+      return out;
     }
 
-    function renderFarmacia() {
-      var ul = document.getElementById("lista-farmacia");
-      ul.innerHTML = "";
-      for (var i = 0; i < dataStore.farmacia.length; i++) {
-        var b = dataStore.farmacia[i];
-        var info = b.emer +
-          (b.substanca ? " — " + b.substanca : "") +
-          (b.doza ? " (" + b.doza + ")" : "") +
-          " | Sasia: " + b.sasia;
-        var li = document.createElement("li");
-        li.innerHTML = "<span>" + info + "</span><button class='btn-del' onclick='fshiItem(\"farmacia\"," + i + ")'>Fshi</button>";
-        ul.appendChild(li);
+    function refreshDrugFilters() {
+      var sysSel = document.getElementById("f-sys");
+      var catSel = document.getElementById("f-cat");
+      var curSys = sysSel.value || "ALL";
+      var curCat = catSel.value || "ALL";
+      var systems = {}, categories = {};
+      for (var i = 0; i < state.farmacia.drugs.length; i++) {
+        if (state.farmacia.drugs[i].system) systems[state.farmacia.drugs[i].system] = true;
+        if (state.farmacia.drugs[i].category) categories[state.farmacia.drugs[i].category] = true;
+      }
+      sysSel.innerHTML = "<option value='ALL'>Të gjitha sistemet</option>";
+      for (var s in systems) {
+        sysSel.innerHTML += "<option value=\"" + s + "\"" + (curSys === s ? " selected" : "") + ">" + s + "</option>";
+      }
+      catSel.innerHTML = "<option value='ALL'>Të gjitha kategoritë</option>";
+      for (var c in categories) {
+        catSel.innerHTML += "<option value=\"" + c + "\"" + (curCat === c ? " selected" : "") + ">" + c + "</option>";
       }
     }
 
-    function shtoAgjende() {
-      var detyra = document.getElementById("a-detyra").value.trim();
-      var data = document.getElementById("a-data").value;
-      if (!detyra) return;
-      dataStore.agjenda.push({ detyra: detyra, data: data, kryer: false });
-      document.getElementById("a-detyra").value = "";
-      document.getElementById("a-data").value = "";
-      ruaj();
+    function addDrug() {
+      var generic = document.getElementById("f-new-generic").value.trim();
+      if (!generic) return;
+      state.farmacia.drugs.unshift({
+        generic: generic,
+        brand: document.getElementById("f-new-brand").value.trim() || "Generic",
+        system: document.getElementById("f-new-sys").value.trim() || "SISTEM I PËRGJITHSHËM",
+        category: document.getElementById("f-new-cat").value.trim() || "Të tjera",
+        dose: document.getElementById("f-new-dose").value.trim() || "Sipas udhëzimit",
+        note: document.getElementById("f-new-note").value.trim() || ""
+      });
+      document.getElementById("f-new-generic").value = "";
+      document.getElementById("f-new-brand").value = "";
+      document.getElementById("f-new-sys").value = "";
+      document.getElementById("f-new-cat").value = "";
+      document.getElementById("f-new-dose").value = "";
+      document.getElementById("f-new-note").value = "";
+      saveState();
+      refreshDrugFilters();
+      renderFarmacia();
+    }
+
+    function deleteDrug(idx) {
+      state.farmacia.drugs.splice(idx, 1);
+      saveState();
+      refreshDrugFilters();
+      renderFarmacia();
+    }
+
+    function answerQuiz(ok) {
+      var fb = document.getElementById("f-quiz-feedback");
+      if (ok) {
+        state.farmacia.quizScore += 10;
+        fb.style.color = "#0f766e";
+        fb.textContent = "Saktë! +10 pikë";
+      } else {
+        fb.style.color = "#e11d48";
+        fb.textContent = "Jo saktë — provo sërish!";
+      }
+      saveState();
+      renderFarmacia();
+    }
+
+    function renderFarmacia() {
+      refreshDrugFilters();
+      var filtered = getFilteredDrugs();
+      var sysMap = {};
+      for (var i = 0; i < state.farmacia.drugs.length; i++) {
+        if (state.farmacia.drugs[i].system) sysMap[state.farmacia.drugs[i].system] = true;
+      }
+      document.getElementById("f-stat-filter").textContent = filtered.length;
+      document.getElementById("f-stat-total").textContent = state.farmacia.drugs.length;
+      document.getElementById("f-stat-sys").textContent = Object.keys(sysMap).length;
+      document.getElementById("f-stat-quiz").textContent = state.farmacia.quizScore;
+
+      var listEl = document.getElementById("f-list");
+      listEl.innerHTML = "";
+      for (var k = 0; k < filtered.length; k++) {
+        var item = filtered[k];
+        var d = item.drug;
+        listEl.innerHTML +=
+          "<div class='card'>" +
+            "<div class='row-between'>" +
+              "<h3 style='margin:0;'>" + d.generic + "</h3>" +
+              "<span class='badge'>" + d.system + "</span>" +
+            "</div>" +
+            "<p style='margin:8px 0 4px;color:var(--blue);font-weight:700;'>Brand: " + d.brand + "</p>" +
+            "<p style='margin:0 0 6px;font-weight:600;'>Dozimi: " + d.dose + "</p>" +
+            "<p style='margin:0 0 10px;color:var(--muted);font-size:14px;'>" + d.note + "</p>" +
+            "<button class='btn btn-danger' onclick='deleteDrug(" + item.idx + ")'>Fshi</button>" +
+          "</div>";
+      }
+
+      var tbl = "<table style='width:100%;border-collapse:collapse;font-size:13px;'><tr><th style='text-align:left;padding:6px;border-bottom:1px solid var(--border);'>Emri</th><th style='text-align:left;padding:6px;border-bottom:1px solid var(--border);'>Brand</th><th style='text-align:left;padding:6px;border-bottom:1px solid var(--border);'>Dozimi</th></tr>";
+      for (var t = 0; t < state.farmacia.drugs.length; t++) {
+        var td = state.farmacia.drugs[t];
+        tbl += "<tr><td style='padding:6px;border-bottom:1px solid var(--border);'>" + td.generic + "</td><td style='padding:6px;border-bottom:1px solid var(--border);'>" + td.brand + "</td><td style='padding:6px;border-bottom:1px solid var(--border);'>" + td.dose + "</td></tr>";
+      }
+      tbl += "</table>";
+      document.getElementById("f-table-wrap").innerHTML = tbl;
+
+      var advEl = document.getElementById("f-advice-list");
+      advEl.innerHTML = "";
+      for (var a = 0; a < state.farmacia.drugs.length; a++) {
+        var ad = state.farmacia.drugs[a];
+        advEl.innerHTML += "<p><strong>" + ad.brand + ":</strong> " + (ad.note || ad.dose) + "</p>";
+      }
+
+      var firstDrug = state.farmacia.drugs[0];
+      document.getElementById("f-quiz-q").textContent = firstDrug
+        ? "Cili është dozimi i zakonshëm për " + firstDrug.brand + "?"
+        : "Shto barna te tab-i Menaxho për kuiz.";
+      document.getElementById("f-quiz-opts").innerHTML = firstDrug
+        ? "<button class='btn btn-primary' style='margin-right:8px;' onclick='answerQuiz(true)'>" + firstDrug.dose + "</button>" +
+          "<button class='btn btn-light' onclick='answerQuiz(false)'>3 herë në ditë pas ushqimit</button>"
+        : "";
+    }
+
+    /* ---------------- AGJENDA ---------------- */
+    function selectDay(dayName) {
+      state.agjenda.selectedDay = dayName;
+      if (!state.agjenda.tasksByDay[dayName]) state.agjenda.tasksByDay[dayName] = [];
+      saveState();
       renderAgjenda();
     }
 
-    function toggleAgjende(index) {
-      dataStore.agjenda[index].kryer = !dataStore.agjenda[index].kryer;
-      ruaj();
+    function addAgendaItem() {
+      var title = document.getElementById("agj-task").value.trim();
+      if (!title) return;
+      var day = state.agjenda.selectedDay;
+      if (!state.agjenda.tasksByDay[day]) state.agjenda.tasksByDay[day] = [];
+      state.agjenda.tasksByDay[day].push({
+        title: title,
+        time: document.getElementById("agj-time").value || "09:00",
+        cat: document.getElementById("agj-cat").value.trim() || "Personale",
+        done: false
+      });
+      document.getElementById("agj-task").value = "";
+      document.getElementById("agj-cat").value = "";
+      saveState();
+      renderAgjenda();
+    }
+
+    function toggleAgendaItem(idx) {
+      var list = state.agjenda.tasksByDay[state.agjenda.selectedDay] || [];
+      if (!list[idx]) return;
+      list[idx].done = !list[idx].done;
+      saveState();
+      renderAgjenda();
+    }
+
+    function deleteAgendaItem(idx) {
+      var list = state.agjenda.tasksByDay[state.agjenda.selectedDay] || [];
+      list.splice(idx, 1);
+      saveState();
       renderAgjenda();
     }
 
     function renderAgjenda() {
-      var ul = document.getElementById("lista-agjenda");
-      ul.innerHTML = "";
-      for (var i = 0; i < dataStore.agjenda.length; i++) {
-        var item = dataStore.agjenda[i];
-        var tekst = item.detyra + (item.data ? " (" + item.data + ")" : "");
-        var li = document.createElement("li");
-        li.innerHTML =
-          "<span class='" + (item.kryer ? "done" : "") + "'>" + tekst + "</span>" +
-          "<div><button class='btn-toggle' onclick='toggleAgjende(" + i + ")'>" + (item.kryer ? "Kthe" : "Kryer") + "</button>" +
-          "<button class='btn-del' onclick='fshiItem(\"agjenda\"," + i + ")'>Fshi</button></div>";
-        ul.appendChild(li);
+      var daysEl = document.getElementById("agj-days");
+      daysEl.innerHTML = "";
+      var activeDate = "";
+      for (var i = 0; i < state.agjenda.days.length; i++) {
+        var d = state.agjenda.days[i];
+        var isSel = d.name === state.agjenda.selectedDay;
+        if (isSel) activeDate = d.date;
+        daysEl.innerHTML +=
+          "<button class='day-btn " + (isSel ? "active" : "") + "' onclick='selectDay(\"" + d.name + "\")'>" +
+            "<strong>" + d.name + "</strong><span>" + d.date + "</span>" +
+          "</button>";
+      }
+      document.getElementById("agj-selected-badge").textContent = state.agjenda.selectedDay + " • " + activeDate + ".2026";
+      document.getElementById("agj-day-title").textContent = "Agjenda — " + state.agjenda.selectedDay;
+
+      var tasks = state.agjenda.tasksByDay[state.agjenda.selectedDay] || [];
+      var doneCount = 0;
+      var listEl = document.getElementById("agj-list");
+      listEl.innerHTML = "";
+      for (var j = 0; j < tasks.length; j++) {
+        var t = tasks[j];
+        if (t.done) doneCount++;
+        listEl.innerHTML +=
+          "<div class='row-between' style='padding:10px 0;border-bottom:1px solid var(--border);'>" +
+            "<div class='" + (t.done ? "done-text" : "") + "'>" +
+              "<input type='checkbox' style='width:auto;margin:0 8px 0 0;' " + (t.done ? "checked" : "") + " onchange='toggleAgendaItem(" + j + ")' />" +
+              "<strong>" + t.title + "</strong>" +
+            "</div>" +
+            "<div class='row-flex'>" +
+              "<span class='badge'>" + t.time + " • " + t.cat + "</span>" +
+              "<button class='btn btn-danger' style='padding:5px 9px;' onclick='deleteAgendaItem(" + j + ")'>X</button>" +
+            "</div>" +
+          "</div>";
+      }
+      document.getElementById("agj-total").textContent = tasks.length;
+      document.getElementById("agj-done").textContent = doneCount;
+    }
+
+    /* ---------------- KURSIMET ---------------- */
+    function addGoal() {
+      var title = document.getElementById("k-title").value.trim();
+      var target = parseFloat(document.getElementById("k-target").value);
+      var initial = parseFloat(document.getElementById("k-initial").value) || 0;
+      if (!title || isNaN(target) || target <= 0) return;
+      state.kursimet.goals.push({ title: title, target: target, saved: initial });
+      document.getElementById("k-title").value = "";
+      document.getElementById("k-target").value = "";
+      document.getElementById("k-initial").value = "";
+      saveState();
+      renderKursimet();
+    }
+
+    function changeGoal(idx) {
+      var inp = document.getElementById("k-delta-" + idx);
+      var delta = parseFloat(inp.value);
+      if (isNaN(delta)) return;
+      state.kursimet.goals[idx].saved = Math.max(0, (Number(state.kursimet.goals[idx].saved) || 0) + delta);
+      inp.value = "";
+      saveState();
+      renderKursimet();
+    }
+
+    function resetGoal(idx) {
+      state.kursimet.goals[idx].saved = 0;
+      saveState();
+      renderKursimet();
+    }
+
+    function deleteGoal(idx) {
+      state.kursimet.goals.splice(idx, 1);
+      saveState();
+      renderKursimet();
+    }
+
+    function renderKursimet() {
+      var totTarget = 0, totSaved = 0;
+      var listEl = document.getElementById("k-list");
+      listEl.innerHTML = "";
+      for (var i = 0; i < state.kursimet.goals.length; i++) {
+        var g = state.kursimet.goals[i];
+        var saved = Number(g.saved) || 0;
+        var target = Number(g.target) || 1;
+        totTarget += target;
+        totSaved += saved;
+        var pct = Math.min(100, Math.round((saved / target) * 100));
+        var left = Math.max(0, target - saved);
+
+        listEl.innerHTML +=
+          "<div class='card'>" +
+            "<div class='row-between'>" +
+              "<h3 style='margin:0;'>" + g.title + "</h3>" +
+              "<div class='row-flex'>" +
+                "<strong style='color:var(--teal);font-size:18px;'>" + target + " €</strong>" +
+                "<button class='btn btn-light' onclick='deleteGoal(" + i + ")'>🗑</button>" +
+              "</div>" +
+            "</div>" +
+            "<div class='progress-wrap'><div class='progress-fill' style='width:" + pct + "%;'></div></div>" +
+            "<div class='row-between' style='font-size:13px;color:var(--muted);margin-bottom:10px;'>" +
+              "<span>Kursyer: " + saved + " € (" + pct + "%)</span>" +
+              "<span>Duhen edhe: " + left + " €</span>" +
+            "</div>" +
+            "<div class='row-flex'>" +
+              "<input id='k-delta-" + i + "' type='number' step='0.01' placeholder='€ (+ ose -)' style='flex:1;margin:0;' />" +
+              "<button class='btn btn-primary' onclick='changeGoal(" + i + ")'>Ndrysho</button>" +
+              "<button class='btn btn-danger' onclick='resetGoal(" + i + ")'>Kthe në 0</button>" +
+            "</div>" +
+          "</div>";
+      }
+      document.getElementById("k-sum-target").textContent = totTarget + " €";
+      document.getElementById("k-sum-saved").textContent = totSaved + " €";
+      document.getElementById("k-sum-need").textContent = Math.max(0, totTarget - totSaved) + " €";
+    }
+
+    /* ---------------- UDHETIMET ---------------- */
+    function setTravelTab(tab) {
+      state.udhetimet.tab = tab;
+      var tabs = ["eksploro", "kosova", "vizitat", "preferuar", "buxheti"];
+      for (var i = 0; i < tabs.length; i++) {
+        document.getElementById("utab-" + tabs[i]).classList.toggle("active", tabs[i] === tab);
+      }
+      renderTravel();
+    }
+
+    function setContinent(cont) {
+      state.udhetimet.continent = cont;
+      renderTravel();
+    }
+
+    function togglePlaceProp(placeIdx, prop) {
+      var c = getSelectedCountryObj();
+      if (!c || !c.places[placeIdx]) return;
+      c.places[placeIdx][prop] = !c.places[placeIdx][prop];
+      saveState();
+      renderTravel();
+    }
+
+    function addPlace() {
+      var name = document.getElementById("u-new-place").value.trim();
+      if (!name) return;
+      var c = getSelectedCountryObj();
+      if (!c) return;
+      c.places.push({ name: name, visited: false, fav: false });
+      document.getElementById("u-new-place").value = "";
+      saveState();
+      renderTravel();
+    }
+
+    function getSelectedCountryObj() {
+      for (var i = 0; i < state.udhetimet.countries.length; i++) {
+        if (state.udhetimet.countries[i].name === state.udhetimet.selectedCountry) {
+          return state.udhetimet.countries[i];
+        }
+      }
+      return state.udhetimet.countries[0];
+    }
+
+    function renderTravel() {
+      var continents = ["Të gjitha", "Evropë", "Azi", "Amerikë", "Afrikë"];
+      var chipEl = document.getElementById("u-continents");
+      chipEl.innerHTML = "";
+      for (var i = 0; i < continents.length; i++) {
+        var ct = continents[i];
+        chipEl.innerHTML += "<button class='chip " + (state.udhetimet.continent === ct ? "active" : "") + "' onclick='setContinent(\"" + ct + "\")'>" + ct + "</button>";
+      }
+
+      var sel = document.getElementById("u-country");
+      sel.innerHTML = "";
+      var filteredCountries = [];
+      for (var j = 0; j < state.udhetimet.countries.length; j++) {
+        var co = state.udhetimet.countries[j];
+        if (state.udhetimet.continent === "Të gjitha" || co.continent === state.udhetimet.continent) {
+          filteredCountries.push(co);
+          sel.innerHTML += "<option value=\"" + co.name + "\"" + (co.name === state.udhetimet.selectedCountry ? " selected" : "") + ">" + co.name + "</option>";
+        }
+      }
+      if (filteredCountries.length && !getSelectedCountryObj()) {
+        state.udhetimet.selectedCountry = filteredCountries[0].name;
+      } else if (filteredCountries.length) {
+        var matchCur = false;
+        for (var m = 0; m < filteredCountries.length; m++) {
+          if (filteredCountries[m].name === state.udhetimet.selectedCountry) matchCur = true;
+        }
+        if (!matchCur) {
+          state.udhetimet.selectedCountry = filteredCountries[0].name;
+          sel.value = filteredCountries[0].name;
+        }
+      }
+
+      var c = getSelectedCountryObj();
+      var visitedTotal = 0, countriesVisited = 0;
+      for (var x = 0; x < state.udhetimet.countries.length; x++) {
+        var hasVis = false;
+        for (var y = 0; y < state.udhetimet.countries[x].places.length; y++) {
+          if (state.udhetimet.countries[x].places[y].visited) {
+            visitedTotal++;
+            hasVis = true;
+          }
+        }
+        if (hasVis) countriesVisited++;
+      }
+      document.getElementById("u-top-stats").textContent = "Të vizituara: " + visitedTotal + " • Shtete me vizita: " + countriesVisited + " / 195";
+
+      var cVisited = 0;
+      for (var z = 0; z < c.places.length; z++) if (c.places[z].visited) cVisited++;
+      var cPct = c.places.length ? Math.round((cVisited / c.places.length) * 100) : 0;
+
+      document.getElementById("u-country-card").innerHTML =
+        "<div class='row-between'><h2 style='margin:0;'>" + c.name + "</h2><span class='badge' style='background:#1e3a8a;color:#93c5fd;'>" + c.continent + "</span></div>" +
+        "<p style='color:#94a3b8;font-size:13px;margin:6px 0 10px;'>Kryeqyteti: " + c.capital + " • Valuta: " + c.currency + "</p>" +
+        (state.udhetimet.tab === "kosova"
+          ? "<div style='background:#0f172a;border-left:4px solid #38bdf8;padding:10px;border-radius:8px;font-size:13px;margin-bottom:10px;'>✈ " + c.kosovoNote + "</div>"
+          : "") +
+        "<div style='font-size:13px;color:#cbd5e1;'>Të vizituara në " + c.name + ": " + cVisited + " / " + c.places.length + " (" + cPct + "%)</div>" +
+        "<div class='progress-wrap' style='background:#0f172a;'><div class='progress-fill' style='width:" + cPct + "%;background:#3b82f6;'></div></div>";
+
+      var q = (document.getElementById("u-search").value || "").toLowerCase().trim();
+      var listEl = document.getElementById("u-places-list");
+      listEl.innerHTML = "";
+      for (var p = 0; p < c.places.length; p++) {
+        var pl = c.places[p];
+        if (state.udhetimet.tab === "vizitat" && !pl.visited) continue;
+        if (state.udhetimet.tab === "preferuar" && !pl.fav) continue;
+        if (q && pl.name.toLowerCase().indexOf(q) === -1) continue;
+
+        listEl.innerHTML +=
+          "<div class='card' style='background:#1e293b;color:#f8fafc;border-color:#334155;'>" +
+            "<div class='row-between'>" +
+              "<strong>" + pl.name + "</strong>" +
+              "<div class='row-flex'>" +
+                "<button class='btn " + (pl.visited ? "btn-primary" : "btn-light") + "' onclick='togglePlaceProp(" + p + ",\"visited\")'>" + (pl.visited ? "✓ Vizituar" : "Vizito") + "</button>" +
+                "<button class='btn " + (pl.fav ? "btn-danger" : "btn-light") + "' onclick='togglePlaceProp(" + p + ",\"fav\")'>" + (pl.fav ? "♥" : "♡") + "</button>" +
+              "</div>" +
+            "</div>" +
+          "</div>";
       }
     }
 
-    function shtoKursim() {
-      var pershkrimi = document.getElementById("k-pershkrimi").value.trim();
-      var shuma = parseFloat(document.getElementById("k-shuma").value);
-      if (!pershkrimi || isNaN(shuma)) return;
-      dataStore.kursimet.push({ pershkrimi: pershkrimi, shuma: shuma });
-      document.getElementById("k-pershkrimi").value = "";
-      document.getElementById("k-shuma").value = "";
-      ruaj();
-      renderKursime();
-    }
-
-    function renderKursime() {
-      var ul = document.getElementById("lista-kursime");
-      ul.innerHTML = "";
-      var total = 0;
-      for (var i = 0; i < dataStore.kursimet.length; i++) {
-        var k = dataStore.kursimet[i];
-        total += Number(k.shuma) || 0;
-        var li = document.createElement("li");
-        li.innerHTML = "<span>" + k.pershkrimi + ": <strong>" + Number(k.shuma).toFixed(2) + " EUR</strong></span>" +
-          "<button class='btn-del' onclick='fshiItem(\"kursimet\"," + i + ")'>Fshi</button>";
-        ul.appendChild(li);
-      }
-      document.getElementById("total-kursime").textContent = "Totali i kursimeve: " + total.toFixed(2) + " EUR";
-    }
-
-    function shtoUdhetim() {
-      var vendi = document.getElementById("u-vendi").value.trim();
-      var data = document.getElementById("u-data").value;
-      var lloji = document.getElementById("u-lloji").value;
-      if (!vendi) return;
-      dataStore.udhetimet.push({ vendi: vendi, data: data, lloji: lloji });
-      document.getElementById("u-vendi").value = "";
-      document.getElementById("u-data").value = "";
-      ruaj();
-      renderUdhetime();
-    }
-
-    function renderUdhetime() {
-      var ul = document.getElementById("lista-udhetime");
-      ul.innerHTML = "";
-      for (var i = 0; i < dataStore.udhetimet.length; i++) {
-        var u = dataStore.udhetimet[i];
-        var tekst = u.vendi + " — " + u.lloji + (u.data ? " (" + u.data + ")" : "");
-        var li = document.createElement("li");
-        li.innerHTML = "<span>" + tekst + "</span><button class='btn-del' onclick='fshiItem(\"udhetimet\"," + i + ")'>Fshi</button>";
-        ul.appendChild(li);
-      }
-    }
-
-    function renderTeGjitha() {
-      renderFarmacia();
-      renderAgjenda();
-      renderKursime();
-      renderUdhetime();
-    }
-
-    renderTeGjitha();
+    renderFarmacia();
+    renderAgjenda();
+    renderKursimet();
+    renderTravel();
   </script>
 </body>
 </html>
